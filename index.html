@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<title>ЖК "БАЗА" - Логін</title>
+<style>
+body { font-family:'Segoe UI', Tahoma, Geneva, Verdana,sans-serif;
+       background: linear-gradient(135deg,#ffecd2,#fcb69f);
+       display:flex;justify-content:center;align-items:center;height:100vh;margin:0;}
+.card {background:#fff;padding:30px;border-radius:20px;box-shadow:0 15px 30px rgba(0,0,0,0.2);width:320px;text-align:center;}
+.card h1 {margin-bottom:20px;color:#333;}
+.card input {width:90%;padding:10px;margin:10px 0;border-radius:10px;border:1px solid #ccc;}
+.card button {margin:10px 5px;padding:10px 20px;border-radius:10px;border:none;background-color:#ff7f50;color:#fff;font-weight:bold;cursor:pointer;transition:.3s;}
+.card button:hover {background-color:#ff6347;}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>Житловий Комплекс "БАЗА"</h1>
+<input type="text" id="userName" placeholder="Введіть ПІБ">
+<input type="password" id="userPass" placeholder="Введіть пароль"><br>
+<button id="loginBtn">Увійти</button>
+<button id="adminBtn">Для адміна</button>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+import { getFirestore, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB7uab1qGsomZsl2vNi8Tz5tAyKWkZdjQE",
+  authDomain: "borgjkbaza.firebaseapp.com",
+  projectId: "borgjkbaza",
+  storageBucket: "borgjkbaza.firebasestorage.app",
+  messagingSenderId: "867209831642",
+  appId: "1:867209831642:web:f7218f884395f3ac96b1e3"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+document.getElementById('loginBtn').onclick = async function(){
+    const pib = document.getElementById('userName').value.trim();
+    const pass = document.getElementById('userPass').value.trim();
+    if(!pib || !pass){ alert("Заповніть всі поля!"); return; }
+
+    const q = query(collection(db,"users"), where("pib","==",pib), where("password","==",pass));
+    const snapshot = await getDocs(q);
+    if(!snapshot.empty){
+        localStorage.setItem('currentUser', pib);
+        window.location.href = "user.html";
+    } else {
+        alert("Невірний ПІБ або пароль!");
+    }
+}
+
+document.getElementById('adminBtn').onclick = function(){
+    window.location.href = "admin_login.html";
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<title>ЖК "БАЗА" - База даних</title>
+<style>
+body{font-family:'Segoe UI', Tahoma, Geneva, Verdana,sans-serif;
+     background:linear-gradient(135deg,#fbc2eb,#a6c1ee);display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0;}
+.container{background:#fff;border-radius:20px;padding:30px;box-shadow:0 15px 30px rgba(0,0,0,0.2);width:500px;}
+h1{text-align:center;color:#333;margin-bottom:20px;}
+.debt{border:1px solid #ddd;padding:10px;margin:10px 0;border-radius:10px;background:#f9f9f9;display:flex;justify-content:space-between;align-items:center;}
+button{margin-left:10px;padding:5px 15px;border-radius:10px;border:none;background-color:#20b2aa;color:#fff;font-weight:bold;cursor:pointer;transition:.3s;}
+button:hover{background-color:#2e8b57;}
+.backBtn{margin-top:10px;background-color:#ff7f50;}
+.backBtn:hover{background-color:#ff6347;}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>База даних боргів</h1>
+<div id="debtsContainer"></div>
+<button class="backBtn" onclick="goBack()">Назад</button>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+import { getFirestore, collection, onSnapshot, doc, deleteDoc } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB7uab1qGsomZsl2vNi8Tz5tAyKWkZdjQE",
+  authDomain: "borgjkbaza.firebaseapp.com",
+  projectId: "borgjkbaza",
+  storageBucket: "borgjkbaza.firebasestorage.app",
+  messagingSenderId: "867209831642",
+  appId: "1:867209831642:web:f7218f884395f3ac96b1e3"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const container = document.getElementById('debtsContainer');
+
+onSnapshot(collection(db,"debts"), snapshot=>{
+    container.innerHTML="";
+    if(snapshot.empty) container.innerHTML="<p>Боргів немає.</p>";
+    snapshot.forEach(docSnap=>{
+        const d = docSnap.data();
+        const div = document.createElement('div');
+        div.className="debt";
+        div.innerHTML=`<span>ПІБ: ${d.pib} | №: ${d.card} | Сума: ${d.amount} | Причина: ${d.reason}</span>`;
+        const btn=document.createElement('button');
+        btn.innerText="Оплачено";
+        btn.onclick=async()=>{await deleteDoc(doc(db,"debts",docSnap.id));};
+        div.appendChild(btn);
+        container.appendChild(div);
+    });
+});
+
+function goBack(){window.location.href="admin.html";}
+</script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<title>ЖК "БАЗА" - Борги</title>
+<style>
+body { font-family:'Segoe UI', Tahoma, Geneva, Verdana,sans-serif; background:#f0f0f0; padding:30px; }
+.container { max-width:600px; margin:auto; background:#fff; padding:20px; border-radius:15px; box-shadow:0 10px 20px rgba(0,0,0,0.1);}
+.card {border:1px solid #ccc; padding:10px; border-radius:10px; margin-bottom:10px;}
+button {margin-top:10px; padding:8px 15px; border:none; border-radius:8px; background:#ff7f50; color:#fff; cursor:pointer;}
+button:hover {background:#ff6347;}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>Ваші борги</h2>
+<div id="debtsList"></div>
+<button id="backBtn">Назад</button>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+import { getFirestore, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB7uab1qGsomZsl2vNi8Tz5tAyKWkZdjQE",
+  authDomain: "borgjkbaza.firebaseapp.com",
+  projectId: "borgjkbaza",
+  storageBucket: "borgjkbaza.firebasestorage.app",
+  messagingSenderId: "867209831642",
+  appId: "1:867209831642:web:f7218f884395f3ac96b1e3"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// Завантажуємо борги користувача
+async function loadDebts(){
+    const pib = localStorage.getItem('currentUser');
+    if(!pib){ window.location.href="index.html"; return; }
+    const q = query(collection(db,"debts"), where("pib","==",pib));
+    const snapshot = await getDocs(q);
+    const container = document.getElementById('debtsList');
+    container.innerHTML = '';
+    snapshot.forEach(doc=>{
+        const data = doc.data();
+        container.innerHTML += `<div class="card">
+            № карточки: ${data.card}<br>
+            Сума: ${data.amount}<br>
+            Причина: ${data.reason}
+        </div>`;
+    });
+}
+loadDebts();
+
+// Кнопка Назад
+document.getElementById('backBtn').addEventListener('click', ()=>{
+    window.location.href = "index.html";
+});
+</script>
+</body>
+</html>

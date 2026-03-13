@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<title>ЖК "БАЗА" - Адмін</title>
+<style>
+body { font-family:'Segoe UI', Tahoma, Geneva, Verdana,sans-serif; background:#f0f0f0; padding:30px;}
+.container {max-width:600px; margin:auto; background:#fff; padding:20px; border-radius:15px; box-shadow:0 10px 20px rgba(0,0,0,0.1);}
+input {width:90%; padding:10px; margin:5px 0; border-radius:10px; border:1px solid #ccc;}
+button {margin:5px; padding:8px 15px; border:none; border-radius:8px; background:#ff7f50; color:#fff; cursor:pointer;}
+button:hover {background:#ff6347;}
+.card {border:1px solid #ccc; padding:10px; border-radius:10px; margin-bottom:10px;}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>Створити борг</h2>
+<input id="pib" placeholder="ПІБ"><br>
+<input id="card" placeholder="№ карточки"><br>
+<input id="amount" placeholder="Сума"><br>
+<input id="reason" placeholder="Причина"><br>
+<button id="createDebt">Створити</button>
+<button id="backBtn">Назад</button>
+<hr>
+<div id="debtsList"></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB7uab1qGsomZsl2vNi8Tz5tAyKWkZdjQE",
+  authDomain: "borgjkbaza.firebaseapp.com",
+  projectId: "borgjkbaza",
+  storageBucket: "borgjkbaza.firebasestorage.app",
+  messagingSenderId: "867209831642",
+  appId: "1:867209831642:web:f7218f884395f3ac96b1e3"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// Створення боргу
+document.getElementById('createDebt').addEventListener('click', async ()=>{
+    const pib=document.getElementById('pib').value.trim();
+    const card=document.getElementById('card').value.trim();
+    const amount=document.getElementById('amount').value.trim();
+    const reason=document.getElementById('reason').value.trim();
+    if(!pib||!card||!amount||!reason){ alert("Заповніть всі поля!"); return; }
+    await addDoc(collection(db,"debts"), {pib, card, amount, reason});
+    alert("Борг створено!");
+    loadDebts();
+});
+
+// Завантаження всіх боргів
+async function loadDebts(){
+    const snapshot = await getDocs(collection(db,"debts"));
+    const container = document.getElementById('debtsList');
+    container.innerHTML='';
+    snapshot.forEach(docItem=>{
+        const data=docItem.data();
+        container.innerHTML+=`<div class="card">
+            ПІБ: ${data.pib}<br>
+            № карточки: ${data.card}<br>
+            Сума: ${data.amount}<br>
+            Причина: ${data.reason}<br>
+            <button onclick="pay('${docItem.id}')">Оплачено</button>
+        </div>`;
+    });
+}
+
+// Видалення боргу
+window.pay = async function(id){
+    await deleteDoc(doc(db,"debts",id));
+    loadDebts();
+}
+
+// Кнопка Назад
+document.getElementById('backBtn').addEventListener('click', ()=>{
+    window.location.href = "index.html";
+});
+
+// Завантажуємо борги при відкритті
+loadDebts();
+</script>
+</body>
+</html>
